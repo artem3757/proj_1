@@ -209,16 +209,22 @@ fun createEvents(): List<StationEvent> {
 
         FixedEvent(
             title = "Переход в нормальный режим работы",
-            description = "Компьютер станции улучшил перевёл компонент электроники в штатный режим",
+            description = "Компьютер станции перевёл компонент электроники в штатный режим",
             electronicsChange = 5
         ),
 
+        FixedEvent(
+            title = "Обломки!",
+            description = "Корабль столкнулся с космическими обломками",
+            hullChange = -10
+        ),
 
-        // УСЛОВНЫЕ СОБЫТИЯ
+
+        // условные
 
         ConditionalEvent(
             title = "Проверка запасов кислорода",
-            description = "Космонавт проверяет запас воздуха.",
+            description = "Космонавт проверяет запас воздуха",
 
             checkedParameter = StationParameter.OXYGEN,
             threshold = 35,
@@ -230,34 +236,34 @@ fun createEvents(): List<StationEvent> {
         ),
 
         ConditionalEvent(
-            title = "Проверка сил космонавта",
-            description = "Космонавт оценивает своё состояние и находит запас личного пайка.",
+            title = "Мысли о шансе выбраться",
+            description = "Космонавт оценивает свои шансы выбраться из этой ситуации",
 
             checkedParameter = StationParameter.ENERGY,
             threshold = 3,
 
             affectedParameter = StationParameter.ENERGY,
 
-            changeWhenLow = 2,
-            changeWhenEnough = -1
+            changeWhenLow = -1,
+            changeWhenEnough = 1
         ),
 
         ConditionalEvent(
-            title = "Проверка герметичности корпуса",
-            description = "Система проверяет целостность внешнего корпуса.",
+            title = "Сбой",
+            description = "Главный компьютер сбоит",
 
-            checkedParameter = StationParameter.HULL_INTEGRITY,
-            threshold = 50,
+            checkedParameter = StationParameter.ELECTRONICS_INTEGRITY,
+            threshold = 60,
 
-            affectedParameter = StationParameter.OXYGEN,
+            affectedParameter = StationParameter.ELECTRONICS_INTEGRITY,
 
-            changeWhenLow = -6,
-            changeWhenEnough = -2
+            changeWhenLow = 10,
+            changeWhenEnough = -8
         ),
 
         ConditionalEvent(
             title = "Проверка электроники",
-            description = "Космонавту приходится проверять и вручную переключать системы станции.",
+            description = "Космонавту приходится проверять и вручную переключать системы станции",
 
             checkedParameter = StationParameter.ELECTRONICS_INTEGRITY,
             threshold = 50,
@@ -269,7 +275,254 @@ fun createEvents(): List<StationEvent> {
         )
     )
 }
-//
+
+// история прохождения
+data class DayRecord(
+    val dayNumber: Int,
+    val action: String,
+    val eventTitle: String,
+
+    val readinessBefore: Int,
+    val readinessAfter: Int,
+
+    val oxygenSpentByAction: Int,
+    val energySpentByAction: Int,
+
+    val comment: String? = null
+) {
+
+    val readinessChange: Int
+        get() = readinessAfter - readinessBefore
+}
+
+// функция отображенния состояния станции в консоли
+fun printStatus(state: GameState) {
+
+    println("_________СОСТОЯНИЕ СТАНЦИИ__________")
+
+    println("Кислород: ${state.oxygen}")
+    println("Энергия космонавта: ${state.energy}")
+
+    println("Целостность корпуса: ${state.hullIntegrity}%")
+    println("Исправность электроники: ${state.electronicsIntegrity}%")
+
+    println("Готовность к стыковке: ${state.readiness}/100")
+
+    println("____________________________________")
+}
+
+// основная функция
+fun main() {
+
+    val state = GameState()
+
+    val events = createEvents()
+
+    val history = mutableListOf<DayRecord>()
+
+    println("____________________________________")
+    println("_________7 ДНЕЙ ДО СТЫКОВКИ_________")
+    println("____________________________________")
+
+    println("Космическая станция повреждена,")
+    println("помощь уже в пути: спасательный корабль прибудет через 7 дней.")
+    println("Тебе нужно восстановить корпус и электронику.")
+    println("Подготовь станцию к стыковке!")
+
+    //цикл дней
+    for (day in 1..7) {
+
+        println()
+        println("_____________ ДЕНЬ $day _______________")
+
+        if (state.oxygen < 5) {
+            println("Недостаточно кислорода даже для отдыха!")
+            break
+        }
+
+        printStatus(state)
+
+        val readinessBefore = state.readiness
+
+        var actionName = ""
+        var oxygenSpent = 0
+        var energySpent = 0
+
+        var actionDone = false
+
+        // действия
+        while (!actionDone) {
+
+            println()
+            println("Выбери действие:")
+
+            println("1. Отдохнуть (+4 энергии, -5 кислорода)")
+            println("2. Восстановить корпус (+50%, -15 кислорода, -2 энергии)")
+            println("3. Восстановить электронику (+50%, -20 кислорода, -3 энергии)")
+
+            print("Твой выбор: ")
+
+            when (readLine()?.toIntOrNull()) {
+
+                1 -> {
+
+                    val energyWasFull = state.energy == 10
+
+                    if (state.rest()) {
+
+                        actionName = if (energyWasFull) {
+                            "Отдых (без восстановления энергии)"
+                        } else {
+                            "Отдых"
+                        }
+
+                        oxygenSpent = 5
+                        energySpent = 0
+
+                        actionDone = true
+
+                    } else {
+                        println("Не хватает кислорода для отдыха!")
+                    }
+                }
+
+                2 -> {
+
+                    val hullWasFull = state.hullIntegrity == 100
+
+                    if (state.repairHull()) {
+
+                        actionName = if (hullWasFull) {
+                            "Повторный ремонт корпуса без результата"
+                        } else {
+                            "Восстановление корпуса"
+                        }
+
+                        oxygenSpent = 15
+                        energySpent = 2
+
+                        actionDone = true
+
+                    } else {
+                        println("Не хватает кислорода или энергии!")
+                    }
+                }
+
+                3 -> {
+
+                    val electronicsWereFull =
+                        state.electronicsIntegrity == 100
+
+                    if (state.repairElectronics()) {
+
+                        actionName = if (electronicsWereFull) {
+                            "Повторный ремонт электроники без результата"
+                        } else {
+                            "Восстановление электроники"
+                        }
+
+                        oxygenSpent = 20
+                        energySpent = 3
+
+                        actionDone = true
+
+                    } else {
+                        println("Не хватает кислорода или энергии!")
+                    }
+                }
+
+                else -> {
+                    println("Неверный выбор! Введи 1, 2 или 3")
+                }
+            }
+        }
+
+        // проверка осталось ли у нас что то после действия
+        if (state.hasLostResources()) {
+
+            // запись в историю если ресурсов не осталось
+            history.add(
+                DayRecord(
+                    dayNumber = day,
+                    action = actionName,
+                    eventTitle = "Событие не произошло",
+                    readinessBefore = readinessBefore,
+                    readinessAfter = state.readiness,
+                    oxygenSpentByAction = oxygenSpent,
+                    energySpentByAction = energySpent,
+                    comment = "Ресурсы закончились после действия"
+                )
+            )
+
+            println("Космонавт больше не может продолжать работу")
+            break
+        }
+
+        // событие дня
+        val event = events.random()
+        println()
+        println("Событие дня: ${event.title}")
+        println(event.description)
+        event.apply(state)
+
+        // особое правило мира:
+        println("Повреждённая система подачи воздуха: кислород -2")
+        state.changeOxygen(-2)
+
+        val readinessAfter = state.readiness
+
+        history.add(
+            DayRecord(
+                dayNumber = day,
+                action = actionName,
+                eventTitle = event.title,
+                readinessBefore = readinessBefore,
+                readinessAfter = readinessAfter,
+                oxygenSpentByAction = oxygenSpent,
+                energySpentByAction = energySpent,
+                comment = event.comment
+            )
+        )
+
+        // проверка хватает ли ресурсов дальше и проверка не победили ли мы
+        if (state.hasLostResources()) {
+            println("Нехватка ресурсов! Станция не готова")
+            break
+        }
+
+        if (state.readiness >= 100) {
+            println("Станция полностью готова к стыковке!")
+            break
+        }
+
+    }
+
+    // проверка на победу после всех дней или break,
+    // если victory == 1 то выводится текст победы, если 0 - текст поражения
+    val victory =
+        state.readiness >= 100 && !state.hasLostResources()
+
+    if (victory) {
+        println("____________________________________")
+        println("______________ПОБЕДА!_______________")
+        println("____________________________________")
+        println("Станция полностью восстановлена!")
+        println("Спасательный корабль успешно пристыковался,")
+        println("космонавт и станция спасены!")
+
+    } else {
+
+        println()
+        println("____________________________________")
+        println("_____________ПОРАЖЕНИЕ!_____________")
+        println("____________________________________")
+        println("Станция не смогла подготовиться к стыковке")
+        println("Спасательный корабль не может пристыковаться")
+        println("Миссия провалена")
+    }
+
+    //printFinalReport(history, state)
+}
 
 
 
