@@ -5,8 +5,8 @@
 **ВАЖНО: Победа не всегда достижима при выполнении одного и того же сценария**<br><br>
 Сценарии прохождения:<br>
 Победный:<br>
-[Выигрышное 1](https://github.com/user-attachments/files/36245027/1v.txt)
-[Выигрышное 2](https://github.com/user-attachments/files/36245037/2v.txt)<br>
+[Выигрышное 1](https://github.com/user-attachments/files/36245027/default.txt)
+[Выигрышное 2](https://github.com/user-attachments/files/36245037/2.txt)<br>
  - 2 (Восстановить корпус)
  - 2 (Восстановить корпус)
  - 1 (Отдохнуть)
@@ -16,8 +16,8 @@
  - 3 (Восстановить электронику)
 
 Проигрышный: <br>
-[Проигрышное 1](https://github.com/user-attachments/files/36245087/1p.txt)
-[Проигрышное 2](https://github.com/user-attachments/files/36245095/2p.txt)
+[Проигрышное 1](https://github.com/user-attachments/files/36245087/default.txt)
+[Проигрышное 2](https://github.com/user-attachments/files/36245095/2.txt)
 <br>
 повторять какую-либо из починок менее трёх раз, бездумное повторение одного и того же действия или неудача
 
