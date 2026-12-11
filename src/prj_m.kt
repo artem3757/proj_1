@@ -34,11 +34,11 @@ class GameState {
     // действия
     fun repairHull(): Boolean {
 
-        if (!canSpend(10, 2)) {
+        if (!canSpend(9, 2)) {
             return false
         }
 
-        spend(10, 2)
+        spend(9, 2)
 
         hullIntegrity = (hullIntegrity + 35).coerceAtMost(100)
 
@@ -47,11 +47,11 @@ class GameState {
 
     fun repairElectronics(): Boolean {
 
-        if (!canSpend(15, 3)) {
+        if (!canSpend(13, 3)) {
             return false
         }
 
-        spend(15, 3)
+        spend(13, 3)
 
         electronicsIntegrity = (electronicsIntegrity + 35).coerceAtMost(100)
 
@@ -60,13 +60,13 @@ class GameState {
 
     fun rest(): Boolean {
 
-        if (!canSpend(5,0)) {
+        if (!canSpend(4,0)) {
             return false
         }
 
-        spend(5,0)
+        spend(4,0)
 
-        energy = (energy + 4).coerceAtMost(10)
+        energy = (energy + 5).coerceAtMost(10)
 
         return true
     }
@@ -120,6 +120,20 @@ class FixedEvent(
         state.changeEnergy(energyChange)
         state.changeHullIntegrity(hullChange)
         state.changeElectronicsIntegrity(electronicsChange)
+        var t = ""
+        if (oxygenChange != 0) {
+            val effectText = if (oxygenChange > 0) "+$oxygenChange" else "$oxygenChange"
+            t = "oxygen: $effectText"}
+        if (energyChange != 0) {
+            val effectText = if (energyChange > 0) "+$energyChange" else "$energyChange"
+            t = "energy: $effectText"}
+        if (hullChange != 0) {
+            val effectText = if (hullChange > 0) "+$hullChange" else "$hullChange"
+            t = "hull: $effectText"}
+        if (electronicsChange != 0) {
+            val effectText = if (electronicsChange > 0) "+$electronicsChange" else "$electronicsChange"
+            t = "electronics: $effectText "}
+        if (t.length>1) println("Изменение показателя $t ")
     }
 }
 
@@ -166,6 +180,16 @@ class ConditionalEvent(
         }
     }
 
+    // получение имени измененного
+    private fun getParameterName(): String {
+        return when (affectedParameter) {
+            StationParameter.OXYGEN -> "oxygen"
+            StationParameter.ENERGY -> "energy"
+            StationParameter.HULL_INTEGRITY -> "hull"
+            StationParameter.ELECTRONICS_INTEGRITY -> "electronics"
+        }
+    }
+
     override fun apply(state: GameState) {
 
         val currentValue = getValue(state)
@@ -179,7 +203,7 @@ class ConditionalEvent(
         changeValue(state, change)
         // оформление вывода
         val effectText = if (change > 0) "+$change" else "$change"
-        println("Изменение показателя: $effectText")
+        println("Изменение показателя ${getParameterName()}: $effectText")
     }
 }
 // события
@@ -190,7 +214,7 @@ fun createEvents(): List<StationEvent> {
         FixedEvent(
             title = "Запасной баллон",
             description = "В тех. отсеке найден резервный баллон кислорода",
-            oxygenChange = 8,
+            oxygenChange = 13,
             comment = "Ох, смогу ещё продержаться..."
         ),
 
@@ -216,12 +240,17 @@ fun createEvents(): List<StationEvent> {
         FixedEvent(
             title = "Обломки!",
             description = "Корабль столкнулся с космическими обломками",
-            hullChange = -10,
+            hullChange = -4,
             comment = "Ёмое"
         ),
         FixedEvent(
             title = "Сегодня ничего не произошло",
             description = "Может, это и к лучшему.."
+        ),
+        FixedEvent(
+            title = "Хороший сон",
+            description = "Космонавт выспался",
+            energyChange = 2
         ),
 
 
@@ -236,8 +265,8 @@ fun createEvents(): List<StationEvent> {
 
             affectedParameter = StationParameter.OXYGEN,
 
-            changeWhenLow = 10,
-            changeWhenEnough = -3
+            changeWhenLow = 12,
+            changeWhenEnough = 7
         ),
 
         ConditionalEvent(
@@ -263,7 +292,7 @@ fun createEvents(): List<StationEvent> {
             affectedParameter = StationParameter.ELECTRONICS_INTEGRITY,
 
             changeWhenLow = 10,
-            changeWhenEnough = -8
+            changeWhenEnough = -7
         ),
 
         ConditionalEvent(
@@ -285,8 +314,8 @@ fun createEvents(): List<StationEvent> {
             checkedParameter = StationParameter.OXYGEN,
             threshold = 60,
             affectedParameter = StationParameter.OXYGEN,
-            changeWhenLow = -12,
-            changeWhenEnough = -20
+            changeWhenLow = -8,
+            changeWhenEnough = -15
         )
     )
 }
@@ -340,9 +369,10 @@ fun main() {
     println("____________________________________")
 
     println("Космическая станция повреждена,")
-    println("помощь уже в пути: спасательный корабль прибудет через 7 дней.")
+    println("спасательный корабль прибудет через 7 дней.")
     println("Тебе нужно восстановить корпус и электронику.")
     println("Подготовь станцию к стыковке!")
+    println("Экономь запасы")
 
     //цикл дней
     for (day in 1..7) {
@@ -371,9 +401,9 @@ fun main() {
             println()
             println("Выбери действие:")
 
-            println("1. Отдохнуть (+4 энергии, -5 кислорода)")
-            println("2. Восстановить корпус (+50%, -15 кислорода, -2 энергии)")
-            println("3. Восстановить электронику (+50%, -20 кислорода, -3 энергии)")
+            println("1. Отдохнуть (+5 энергии, -4 кислорода)")
+            println("2. Восстановить корпус (+35%, -9 кислорода, -2 энергии)")
+            println("3. Восстановить электронику (+35%, -13 кислорода, -3 энергии)")
 
             print("Твой выбор: ")
 
@@ -453,7 +483,7 @@ fun main() {
         }
 
         // проверка осталось ли у нас что то после действия
-        if (state.hasLostResources()) {
+        if (state.hasLostResources() && state.readiness<100) {
 
             // запись в историю если ресурсов не осталось
             history.add(
@@ -500,7 +530,7 @@ fun main() {
         )
 
         // проверка хватает ли ресурсов дальше и проверка не победили ли мы
-        if (state.hasLostResources()) {
+        if (state.hasLostResources() && state.readiness<100) {
             println("Нехватка ресурсов! Станция не готова")
             break
         }
