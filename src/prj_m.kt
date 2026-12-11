@@ -221,7 +221,7 @@ fun createEvents(): List<StationEvent> {
         FixedEvent(
             title = "Утечка кислорода",
             description = "Обнаружена небольшая трещина в трубе",
-            oxygenChange = -5
+            oxygenChange = -7
         ),
 
         FixedEvent(
@@ -266,7 +266,7 @@ fun createEvents(): List<StationEvent> {
             affectedParameter = StationParameter.OXYGEN,
 
             changeWhenLow = 12,
-            changeWhenEnough = 7
+            changeWhenEnough = -5
         ),
 
         ConditionalEvent(
@@ -315,7 +315,7 @@ fun createEvents(): List<StationEvent> {
             threshold = 60,
             affectedParameter = StationParameter.OXYGEN,
             changeWhenLow = -8,
-            changeWhenEnough = -15
+            changeWhenEnough = -18
         )
     )
 }
@@ -380,7 +380,7 @@ fun main() {
         println()
         println("_____________ День $day _______________")
 
-        if (state.oxygen < 5) {
+        if (state.oxygen < 4) {
             println("Недостаточно кислорода даже для отдыха!")
             break
         }
@@ -407,7 +407,7 @@ fun main() {
 
             print("Твой выбор: ")
 
-            when (readLine()?.toIntOrNull()) {
+            when (readlnOrNull()?.toIntOrNull()) {
 
                 1 -> {
 
@@ -421,7 +421,7 @@ fun main() {
                             "Отдых"
                         }
 
-                        oxygenSpent = 5
+                        oxygenSpent = 4
                         energySpent = 0
 
                         actionDone = true
@@ -443,7 +443,7 @@ fun main() {
                             "Восстановление корпуса"
                         }
 
-                        oxygenSpent = 15
+                        oxygenSpent = 9
                         energySpent = 2
 
                         actionDone = true
@@ -466,7 +466,7 @@ fun main() {
                             "Восстановление электроники"
                         }
 
-                        oxygenSpent = 20
+                        oxygenSpent = 13
                         energySpent = 3
 
                         actionDone = true
@@ -482,7 +482,7 @@ fun main() {
             }
         }
 
-        // проверка осталось ли у нас что то после действия
+        // проверка осталось ли у нас что-то после действия
         if (state.hasLostResources() && state.readiness<100) {
 
             // запись в историю если ресурсов не осталось
@@ -545,8 +545,7 @@ fun main() {
 
     // проверка на победу после всех дней или break,
     // если victory == 1 то выводится текст победы, если 0 - текст поражения
-    val victory =
-        state.readiness >= 100 && !state.hasLostResources()
+    val victory = state.readiness >= 100
 
     if (victory) {
         println("____________________________________")
