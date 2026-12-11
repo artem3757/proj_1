@@ -34,26 +34,26 @@ class GameState {
     // действия
     fun repairHull(): Boolean {
 
-        if (!canSpend(15, 2)) {
+        if (!canSpend(10, 2)) {
             return false
         }
 
-        spend(15, 2)
+        spend(10, 2)
 
-        hullIntegrity = (hullIntegrity + 50).coerceAtMost(100)
+        hullIntegrity = (hullIntegrity + 35).coerceAtMost(100)
 
         return true
     }
 
     fun repairElectronics(): Boolean {
 
-        if (!canSpend(20, 3)) {
+        if (!canSpend(15, 3)) {
             return false
         }
 
-        spend(20, 3)
+        spend(15, 3)
 
-        electronicsIntegrity = (electronicsIntegrity + 50).coerceAtMost(100)
+        electronicsIntegrity = (electronicsIntegrity + 35).coerceAtMost(100)
 
         return true
     }
@@ -216,7 +216,12 @@ fun createEvents(): List<StationEvent> {
         FixedEvent(
             title = "Обломки!",
             description = "Корабль столкнулся с космическими обломками",
-            hullChange = -10
+            hullChange = -10,
+            comment = "Ёмое"
+        ),
+        FixedEvent(
+            title = "Сегодня ничего не произошло",
+            description = "Может, это и к лучшему.."
         ),
 
 
@@ -272,6 +277,16 @@ fun createEvents(): List<StationEvent> {
 
             changeWhenLow = -2,
             changeWhenEnough = -1
+        ),
+
+        ConditionalEvent(
+            title = "Серьезная пробоина",
+            description = "Теперь шансов спастись очень мало",
+            checkedParameter = StationParameter.OXYGEN,
+            threshold = 60,
+            affectedParameter = StationParameter.OXYGEN,
+            changeWhenLow = -12,
+            changeWhenEnough = -20
         )
     )
 }
@@ -298,7 +313,7 @@ data class DayRecord(
 // функция отображенния состояния станции в консоли
 fun printStatus(state: GameState) {
 
-    println("_________СОСТОЯНИЕ СТАНЦИИ__________")
+    println("_________Состояние станции__________")
 
     println("Кислород: ${state.oxygen}")
     println("Энергия космонавта: ${state.energy}")
@@ -321,7 +336,7 @@ fun main() {
     val history = mutableListOf<DayRecord>()
 
     println("____________________________________")
-    println("_________7 ДНЕЙ ДО СТЫКОВКИ_________")
+    println("_________7 дней до стыковки_________")
     println("____________________________________")
 
     println("Космическая станция повреждена,")
@@ -333,7 +348,7 @@ fun main() {
     for (day in 1..7) {
 
         println()
-        println("_____________ ДЕНЬ $day _______________")
+        println("_____________ День $day _______________")
 
         if (state.oxygen < 5) {
             println("Недостаточно кислорода даже для отдыха!")
@@ -496,6 +511,7 @@ fun main() {
         }
 
     }
+    // после всех дней
 
     // проверка на победу после всех дней или break,
     // если victory == 1 то выводится текст победы, если 0 - текст поражения
@@ -521,10 +537,45 @@ fun main() {
         println("Миссия провалена")
     }
 
-    //printFinalReport(history, state)
+    gameEnd(history, state)
+
 }
 
 
+// история прохождения
+fun gameEnd(history: List<DayRecord>, state: GameState) {
+    println()
+    println("История прохождения:")
+    // перечисление всех дней
+    for (day in history) {
+        println()
+        println("День ${day.dayNumber}")
+        println("Действие ${day.action}")
+        println("Событие ${day.eventTitle}")
+        println("Изменение готовности ${day.readinessChange}")
+
+    }
+
+    // поиск худшего и лучшего дней
+    val bestDay = history.maxBy {it.readinessChange}
+    val badDay = history.minBy {it.readinessChange}
+    println()
+    println()
+    println("Результаты")
+    println("Лучший день - ${bestDay.dayNumber}, готовность изменилась на ${bestDay.readinessChange}")
+    println("Худший день - ${badDay.dayNumber}, готовность изменилась на ${badDay.readinessChange}")
+
+    // подсчет затрат и затраты
+    val oxygenSpent = history.sumOf {it.oxygenSpentByAction} + (history.size *2)
+    val energySpent = history.sumOf {it.energySpentByAction}
+    println()
+    println("Затраты")
+    println("Потрачено кислорода : ${oxygenSpent}")
+    println("Энергия, потраченная на ремонт : ${energySpent}")
+    println()
+    println("Остаток кислорода: ${state.oxygen}, остаток энергии: ${state.energy}")
+
+}
 
 
 
