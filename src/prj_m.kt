@@ -575,9 +575,9 @@ fun main() {
 fun gameEnd(history: List<DayRecord>, state: GameState) {
     println()
     println("История прохождения:")
+    println()
     // перечисление всех дней
     for (day in history) {
-        println()
         println("День ${day.dayNumber}")
         println("Действие ${day.action}")
         println("Событие ${day.eventTitle}")
@@ -603,5 +603,8 @@ fun gameEnd(history: List<DayRecord>, state: GameState) {
     println("Энергия, потраченная на ремонт : ${energySpent}")
     println()
     println("Остаток кислорода: ${state.oxygen}, остаток энергии: ${state.energy}")
+    println("Итоговая целостность корпуса: ${state.hullIntegrity}, итоговая целостность электросистем: ${state.electronicsIntegrity}")
+    println()
+    println("Для просмотра результатов прокрутите выше (до истории прохождения)")
 
 }
