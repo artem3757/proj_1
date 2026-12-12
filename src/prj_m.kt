@@ -573,7 +573,6 @@ fun main() {
 
 // история прохождения
 fun gameEnd(history: List<DayRecord>, state: GameState) {
-    println()
     println("История прохождения:")
     println()
     // перечисление всех дней
