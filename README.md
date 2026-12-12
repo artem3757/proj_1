@@ -7,6 +7,9 @@
 Победный:<br>
 [Выигрышное 1](https://github.com/user-attachments/files/36245027/default.txt)
 [Выигрышное 2](https://github.com/user-attachments/files/36245037/2.txt)<br>
+<details>
+ <summary>Нажмите, чтобы увидеть выигрышный вариант прохождения</summary>
+ 
  - 2 (Восстановить корпус)
  - 2 (Восстановить корпус)
  - 1 (Отдохнуть)
@@ -14,6 +17,7 @@
  - 3 (Восстановить электронику)
  - 2 (Восстановить корпус)
  - 3 (Восстановить электронику)
+</details>
 
 Проигрышный: <br>
 [Проигрышное 1](https://github.com/user-attachments/files/36245087/default.txt)
