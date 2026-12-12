@@ -589,7 +589,6 @@ fun gameEnd(history: List<DayRecord>, state: GameState) {
     val bestDay = history.maxBy {it.readinessChange}
     val badDay = history.minBy {it.readinessChange}
     println()
-    println()
     println("Результаты")
     println("Лучший день - ${bestDay.dayNumber}, готовность изменилась на ${bestDay.readinessChange}")
     println("Худший день - ${badDay.dayNumber}, готовность изменилась на ${badDay.readinessChange}")
